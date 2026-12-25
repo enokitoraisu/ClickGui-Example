@@ -54,7 +54,6 @@ public class CategoryPanel {
 
         if (moduleButtons.isEmpty()) return;
 
-        // 開いていれば「-」、閉じていれば「+」
         int middle = y + height / 2;
         RenderUtil.rect(x + width - 8, middle, 5, 1, Theme.TEXT);
         if (!this.open) {
@@ -77,7 +76,6 @@ public class CategoryPanel {
         contentHeight = offset + scroll - height;
         if (clipped) RenderUtil.clipEnd();
 
-        // 下に続きがあるときだけ、今の位置を右端に細く出す
         if (shown == 1 && contentHeight > visibleHeight) {
             float barHeight = (float) visibleHeight * visibleHeight / contentHeight;
             float barY = (float) scroll * visibleHeight / contentHeight;
@@ -87,7 +85,6 @@ public class CategoryPanel {
 
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (this.open) {
-            // スクロールで隠れている行には当てない。枠外のクリックとして渡せば、入力中の文字は確定する
             boolean inside = MouseUtil.bounding(mouseX, mouseY, x, y + height, width, maxContentHeight());
             int rowX = inside ? mouseX : -1;
             int rowY = inside ? mouseY : -1;
@@ -97,13 +94,11 @@ public class CategoryPanel {
         if (bounding(mouseX, mouseY) && mouseButton <= 1) this.open = !this.open;
     }
 
-    /** ホイール1目盛りで3行分送る。画面に収まっているパネルは動かない。 */
     public void mouseScrolled(int mouseX, int mouseY, int direction) {
         if (this.open && MouseUtil.bounding(mouseX, mouseY, x, y, width, height + maxContentHeight()))
             scroll -= direction * Theme.ROW_HEIGHT * 3;
     }
 
-    /** 入力欄やキー設定がこのキーを使ったらtrue。 */
     public boolean keyTyped(char typedChar, int keyCode) {
         boolean used = false;
         if (this.open) {
@@ -122,7 +117,6 @@ public class CategoryPanel {
         return MouseUtil.bounding(mouseX, mouseY, this.x, this.y, this.width, this.height);
     }
 
-    /** ヘッダーの下から画面の下端までに使える高さ。 */
     private int maxContentHeight() {
         return new ScaledResolution(mc).getScaledHeight() - y - height - 4;
     }

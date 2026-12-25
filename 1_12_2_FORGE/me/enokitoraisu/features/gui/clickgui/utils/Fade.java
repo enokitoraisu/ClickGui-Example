@@ -1,6 +1,5 @@
 package me.enokitoraisu.features.gui.clickgui.utils;
 
-/** オン・オフや開閉の切り替わりを0から1でつなぐ。 */
 public class Fade {
     private static final float DURATION = 120F;
 
@@ -11,7 +10,6 @@ public class Fade {
         this.value = on ? 1F : 0F;
     }
 
-    /** 描画のたびに今の状態を渡すと、その方向に進めた値が返る。 */
     public float update(boolean on) {
         long now = System.currentTimeMillis();
         float step = (now - lastUpdate) / DURATION;

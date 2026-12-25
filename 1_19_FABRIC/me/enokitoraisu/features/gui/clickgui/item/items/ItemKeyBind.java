@@ -7,7 +7,6 @@ import net.minecraft.client.util.math.MatrixStack;
 import org.lwjgl.glfw.GLFW;
 
 public class ItemKeyBind extends Item<Module> {
-    /** GLFWの「不明なキー」は-1で、未対応のキーを押したときにも飛んでくる。どのキーとも重ならない0を未設定に使う。 */
     private static final int NONE = 0;
 
     private boolean pendingKey;

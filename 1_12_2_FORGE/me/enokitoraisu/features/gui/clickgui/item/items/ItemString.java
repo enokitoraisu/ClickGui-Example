@@ -11,11 +11,9 @@ import org.lwjgl.input.Keyboard;
 public class ItemString extends Item<StrSetting> {
     private String value;
     private boolean typing;
-    /** カーソルの位置。selectとの間が選択範囲で、同じ位置なら選択なし。 */
     private int cursor;
     private int select;
     private boolean dragging;
-    /** 欄からはみ出す長さのとき、何文字目から見せるか。 */
     private int scroll;
     private long lastInput;
 
@@ -41,7 +39,6 @@ public class ItemString extends Item<StrSetting> {
         return height;
     }
 
-    /** 入力中は項目名を隠して、横幅いっぱいを入力欄に使う。 */
     private void drawField() {
         int textY = textY();
         String shown = mc.fontRenderer.trimStringToWidth(value.substring(scroll), right() - left());
@@ -55,7 +52,6 @@ public class ItemString extends Item<StrSetting> {
             RenderUtil.rect(startX, textY - 1, selectWidth, 9, RenderUtil.fade(Theme.ACCENT, 0.7F));
         }
         RenderUtil.text(shown, left(), textY, Theme.TEXT);
-        // 打った直後は点いたままにして、手を止めたら点滅させる
         if ((System.currentTimeMillis() - lastInput) % 1000L < 500L) {
             float cursorX = left() + mc.fontRenderer.getStringWidth(value.substring(scroll, cursor));
             RenderUtil.rect(cursorX - 1, textY - 1, 1, 9, Theme.TEXT);
@@ -133,7 +129,6 @@ public class ItemString extends Item<StrSetting> {
         return true;
     }
 
-    /** 入力を終えて設定に書き込む。欄の外をクリックしたときも、打った内容は捨てない。 */
     private void finish() {
         if (!typing) return;
         typing = false;
@@ -141,7 +136,6 @@ public class ItemString extends Item<StrSetting> {
         getObject().setValue(value);
     }
 
-    /** 選択範囲を置き換える。選択がなければカーソルの位置に入れる。 */
     private void insert(String text) {
         int start = selectStart();
         value = value.substring(0, start) + text + value.substring(selectEnd());
@@ -159,7 +153,6 @@ public class ItemString extends Item<StrSetting> {
         updateScroll();
     }
 
-    /** カーソルが欄の中に見えるように、表示を始める位置をずらす。 */
     private void updateScroll() {
         int fieldWidth = right() - left();
         scroll = Math.min(scroll, cursor);
@@ -167,13 +160,11 @@ public class ItemString extends Item<StrSetting> {
         while (scroll > 0 && mc.fontRenderer.getStringWidth(value.substring(scroll - 1)) <= fieldWidth) scroll--;
     }
 
-    /** 画面上のx座標に一番近い文字の境目を返す。 */
     private int indexAt(int mouseX) {
         int index = scroll;
         while (index < value.length()) {
             int before = mc.fontRenderer.getStringWidth(value.substring(scroll, index));
             int after = mc.fontRenderer.getStringWidth(value.substring(scroll, index + 1));
-            // 見えている文字より先は選ばせない。右端を押しただけで文字列が流れていくのを防ぐ
             if (mouseX - left() < (before + after) / 2F || after > right() - left()) break;
             index++;
         }

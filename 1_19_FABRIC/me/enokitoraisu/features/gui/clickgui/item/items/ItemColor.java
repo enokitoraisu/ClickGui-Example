@@ -71,21 +71,18 @@ public class ItemColor extends Item<ColorSetting> {
         isSlideHue = false;
     }
 
-    /** 横が彩度、縦が明度。白から純色への横グラデーションに、黒を縦に重ねる。 */
     private void drawPicker(MatrixStack matrices) {
         int width = pickerWidth();
         int pure = Color.HSBtoRGB(settingHue, 1F, 1F);
         RenderUtil.gradient(matrices, left(), pickerY(), width, PICKER_HEIGHT, 0xFFFFFFFF, pure, pure, 0xFFFFFFFF);
         RenderUtil.gradient(matrices, left(), pickerY(), width, PICKER_HEIGHT, 0x00000000, 0x00000000, 0xFF000000, 0xFF000000);
 
-        // 明るい色の上でも見えるように、白い枠を黒で縁取る
         float markX = left() + width * settingSaturation;
         float markY = pickerY() + PICKER_HEIGHT * (1 - settingBrightness);
         RenderUtil.outline(matrices, markX - 3, markY - 3, 6, 6, 0xFF000000);
         RenderUtil.outline(matrices, markX - 2.5F, markY - 2.5F, 5, 5, 0xFFFFFFFF);
     }
 
-    /** 色相は縦。上が赤から始まって、下でまた赤に戻る。 */
     private void drawHue(MatrixStack matrices) {
         int hueX = right() - HUE_WIDTH;
         float part = PICKER_HEIGHT / 6F;

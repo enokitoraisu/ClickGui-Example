@@ -9,7 +9,6 @@ public class MouseUtil {
         return mouseX > x && mouseX <= x + width && mouseY > y && mouseY <= y + height;
     }
 
-    /** GUIスケールで丸める前のマウス位置。スライダーの値を細かく選べるように、ドラッグ中はこちらを使う。 */
     public static float preciseX() {
         return (float) Mouse.getX() / new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
     }

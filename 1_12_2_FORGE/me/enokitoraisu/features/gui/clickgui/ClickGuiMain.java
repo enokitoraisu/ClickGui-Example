@@ -18,7 +18,6 @@ public class ClickGuiMain extends GuiScreen {
 
     @Override
     public void initGui() {
-        // 文字入力欄でBackspaceや矢印を押しっぱなしにできるようにする
         Keyboard.enableRepeatEvents(true);
 
         if (this.panels.isEmpty()) {
@@ -26,7 +25,6 @@ public class ClickGuiMain extends GuiScreen {
                 panels.add(new CategoryPanel(category, 0, GAP, 0, Theme.HEADER_HEIGHT, Minecraft.getMinecraft()));
         }
 
-        // 画面が狭くて並びきらないときは、全部入る幅まで細くする
         int panelWidth = Math.min(Theme.PANEL_WIDTH, (this.width - GAP) / panels.size() - GAP);
         int x = GAP;
         for (CategoryPanel panel : this.panels) {
@@ -73,7 +71,6 @@ public class ClickGuiMain extends GuiScreen {
         for (CategoryPanel panel : this.panels)
             used |= panel.keyTyped(typedChar, keyCode);
 
-        // 入力中のEscは入力を終えるだけにして、画面は閉じない
         if (!used) super.keyTyped(typedChar, keyCode);
     }
 }

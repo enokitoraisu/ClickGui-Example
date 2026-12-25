@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ModuleButton {
-    /** 右端の矢印として扱う幅。 */
     private static final int ARROW_WIDTH = 10;
 
     private final Module module;
@@ -67,7 +66,6 @@ public class ModuleButton {
         int textY = y + RenderUtil.textOffset(height);
 
         RenderUtil.rect(matrices, x, y, width, height, Theme.ROW);
-        // 上を0.5px空けておくと、オンの行が続いても境目が残る
         RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.65F * on));
         if (hovered) RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, Theme.HOVER);
         RenderUtil.text(matrices, name, x + 4, textY, RenderUtil.mix(Theme.TEXT_OFF, Theme.TEXT, on));
@@ -88,12 +86,10 @@ public class ModuleButton {
     }
 
     public void mouseClicked(double mouseX, double mouseY, int mouseButton) {
-        // 閉じるクリックも先に項目へ渡して、入力中の文字を確定させる
         if (open)
             items.forEach(item -> item.mouseClicked(mouseX, mouseY, mouseButton));
 
         if (bounding(mouseX, mouseY)) {
-            // 設定は行の右クリックか、右端の矢印の左クリックで開く
             boolean onArrow = mouseX > x + width - ARROW_WIDTH;
             if (mouseButton == 1 || mouseButton == 0 && onArrow) {
                 this.open = !this.open;

@@ -26,7 +26,6 @@ public class ClickGuiMain extends Screen {
                 panels.add(new CategoryPanel(category, 0, GAP, 0, Theme.HEADER_HEIGHT, MinecraftClient.getInstance()));
         }
 
-        // 画面が狭くて並びきらないときは、全部入る幅まで細くする
         int panelWidth = Math.min(Theme.PANEL_WIDTH, (this.width - GAP) / panels.size() - GAP);
         int x = GAP;
         for (CategoryPanel panel : this.panels) {
@@ -66,7 +65,6 @@ public class ClickGuiMain extends Screen {
         for (CategoryPanel panel : this.panels)
             used |= panel.keyPressed(keyCode, scanCode, modifiers);
 
-        // 入力中のEscは入力を終えるだけにして、画面は閉じない
         return used || super.keyPressed(keyCode, scanCode, modifiers);
     }
 

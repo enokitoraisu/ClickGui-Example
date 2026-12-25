@@ -8,7 +8,6 @@ public class MouseUtil {
         return mouseX > x && mouseX <= x + width && mouseY > y && mouseY <= y + height;
     }
 
-    /** 整数に丸める前のマウス位置。スライダーの値を細かく選べるように、ドラッグ中はこちらを使う。 */
     public static float preciseX() {
         MinecraftClient mc = MinecraftClient.getInstance();
         Window window = mc.getWindow();
