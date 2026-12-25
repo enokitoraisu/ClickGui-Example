@@ -1,11 +1,15 @@
 package me.enokitoraisu.features.gui.clickgui.item;
 
 import me.enokitoraisu.features.gui.clickgui.utils.MouseUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.math.MathHelper;
 
 public class Item<T> {
     private final T object;
-    public final int x, y, width, height;
+    public int x, width;
+    public final int y, height;
     public int offset;
     public Minecraft mc = Minecraft.getMinecraft();
 
@@ -17,13 +21,69 @@ public class Item<T> {
         this.height = height;
     }
 
+    public void setBounds(int x, int width) {
+        this.x = x;
+        this.width = width;
+    }
+
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) { return 0; }
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) { }
     public void mouseReleased(int mouseX, int mouseY, int state) { }
-    public void keyTyped(char typedChar, int keyCode) { }
+    /** このキーを使ったらtrue。trueの間はEscを押しても画面が閉じない。 */
+    public boolean keyTyped(char typedChar, int keyCode) { return false; }
+
+    /** 項目名の左端。 */
+    protected int left() {
+        return x + 6;
+    }
+
+    /** 値の右端。 */
+    protected int right() {
+        return x + width - 3;
+    }
+
+    protected int textY() {
+        return y + offset + RenderUtil.textOffset(height);
+    }
+
+    /** 設定欄の地。左の線で、どのモジュールの設定かを示す。 */
+    protected void drawBackground(int mouseX, int mouseY, int rowHeight) {
+        RenderUtil.rect(x, y + offset, width, rowHeight, Theme.SETTING);
+        RenderUtil.rect(x, y + offset, 1, rowHeight, Theme.ACCENT);
+        if (bounding(mouseX, mouseY)) RenderUtil.rect(x + 2, y + offset + 0.5F, width - 2, height - 0.5F, Theme.HOVER);
+    }
+
+    /** 行を左からamount（0から1）の分だけ塗る。オンの項目は全部、スライダーは値の分だけ。 */
+    protected void drawFill(float amount, float opacity) {
+        RenderUtil.rect(x + 2, y + offset + 0.5F, (width - 2) * amount, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.5F * opacity));
+    }
+
+    protected void drawLabel(String label, int color) {
+        RenderUtil.text(RenderUtil.fit(label, right() - left()), left(), textY(), color);
+    }
+
+    /** 値を右端に揃えて描く。項目名とぶつかる長さなら切り詰める。 */
+    protected void drawValue(String label, String value, int color) {
+        String text = RenderUtil.fit(value, right() - left() - mc.fontRenderer.getStringWidth(label) - 4);
+        // 文字幅には右隣との1pxの隙間が含まれるので、その分だけ右に寄せる
+        RenderUtil.text(text, right() - mc.fontRenderer.getStringWidth(text) + 1, textY(), color);
+    }
+
+    protected void drawSlider(String label, String value, float progress) {
+        float amount = MathHelper.clamp(progress, 0F, 1F);
+        drawFill(amount, 1F);
+        RenderUtil.rect(x + 1 + (width - 2) * amount, y + offset + 0.5F, 1, height - 0.5F, Theme.ACCENT);
+        drawLabel(label, Theme.TEXT);
+        drawValue(label, value, Theme.TEXT);
+    }
+
+    /** ドラッグ中のマウスが行のどこにあるかを0から1で返す。 */
+    protected float sliderProgress() {
+        return MathHelper.clamp((MouseUtil.preciseX() - x - 2) / (width - 2), 0F, 1F);
+    }
 
     public boolean bounding(int mouseX, int mouseY) {
-        return MouseUtil.bounding(mouseX, mouseY, this.x, this.y + this.offset, this.width, this.height);;
+        return MouseUtil.bounding(mouseX, mouseY, this.x, this.y + this.offset, this.width, this.height);
     }
 
     public boolean bounding(int mouseX, int mouseY, int x, int y, int width, int height) {

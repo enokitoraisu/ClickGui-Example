@@ -1,12 +1,15 @@
 package me.enokitoraisu.features.gui.clickgui.item.items;
 
-import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import me.enokitoraisu.features.gui.clickgui.item.Item;
+import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import org.lwjgl.glfw.GLFW;
-import org.lwjgl.input.Keyboard;
 
 public class ItemKeyBind extends Item<Module> {
+    /** GLFWの「不明なキー」は-1で、未対応のキーを押したときにも飛んでくる。どのキーとも重ならない0を未設定に使う。 */
+    private static final int NONE = 0;
+
     private boolean pendingKey;
 
     public ItemKeyBind(Module module, int x, int y, int width, int height) {
@@ -16,13 +19,17 @@ public class ItemKeyBind extends Item<Module> {
     @Override
     public int drawScreen(MatrixStack matrices, int mouseX, int mouseY, float partialTicks, int offset) {
         this.offset = offset;
-        float y = this.y + offset;
 
-        RenderUtil.rect(matrices, x, y, width, height, 0x80000000);
-        mc.textRenderer.drawWithShadow(matrices, pendingKey ? "PressKey..." : "Bind [" + GLFW.glfwGetKeyName(getObject().keybind, GLFW.glfwGetKeyScancode(getObject().keybind)) + "]",
-                x + 5,
-                y + height / 2f - mc.textRenderer.fontHeight / 2f,
-                -1);
+        drawBackground(matrices, mouseX, mouseY, height);
+        if (pendingKey) {
+            drawFill(matrices, 1F, 1F);
+            drawLabel(matrices, "Press a key", Theme.TEXT);
+        } else {
+            boolean bound = getObject().keybind != NONE;
+            String key = bound ? InputUtil.fromKeyCode(getObject().keybind, -1).getLocalizedText().getString() : "NONE";
+            drawLabel(matrices, "Bind", Theme.LABEL);
+            drawValue(matrices, "Bind", key, bound ? Theme.TEXT : Theme.LABEL);
+        }
 
         return height;
     }
@@ -37,13 +44,13 @@ public class ItemKeyBind extends Item<Module> {
     }
 
     @Override
-    public void keyPressed(int typedChar, int keyCode, int aaa) {
-        if (pendingKey) {
-            if (keyCode == Keyboard.KEY_DELETE)
-                getObject().keybind = Keyboard.KEY_NONE;
-            else
-                getObject().keybind = keyCode;
-            pendingKey = false;
-        }
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (!pendingKey) return false;
+        if (keyCode == GLFW.GLFW_KEY_DELETE)
+            getObject().keybind = NONE;
+        else if (keyCode != GLFW.GLFW_KEY_ESCAPE)
+            getObject().keybind = keyCode;
+        pendingKey = false;
+        return true;
     }
 }

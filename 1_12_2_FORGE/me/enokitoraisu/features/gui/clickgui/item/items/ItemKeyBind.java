@@ -1,6 +1,6 @@
 package me.enokitoraisu.features.gui.clickgui.item.items;
 
-import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import me.enokitoraisu.features.gui.clickgui.item.Item;
 import org.lwjgl.input.Keyboard;
 
@@ -14,13 +14,16 @@ public class ItemKeyBind extends Item<Module> {
     @Override
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         this.offset = offset;
-        float y = this.y + offset;
 
-        RenderUtil.rect(x, y, width, height, 0x80000000);
-        mc.fontRenderer.drawStringWithShadow(pendingKey ? "PressKey..." : "Bind [" + Keyboard.getKeyName(getObject().keybind) + "]",
-                x + 5,
-                y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f,
-                -1);
+        drawBackground(mouseX, mouseY, height);
+        if (pendingKey) {
+            drawFill(1F, 1F);
+            drawLabel("Press a key", Theme.TEXT);
+        } else {
+            boolean bound = getObject().keybind != Keyboard.KEY_NONE;
+            drawLabel("Bind", Theme.LABEL);
+            drawValue("Bind", Keyboard.getKeyName(getObject().keybind), bound ? Theme.TEXT : Theme.LABEL);
+        }
 
         return height;
     }
@@ -35,13 +38,13 @@ public class ItemKeyBind extends Item<Module> {
     }
 
     @Override
-    public void keyTyped(char typedChar, int keyCode) {
-        if (pendingKey) {
-            if (keyCode == Keyboard.KEY_DELETE)
-                getObject().keybind = Keyboard.KEY_NONE;
-            else
-                getObject().keybind = keyCode;
-            pendingKey = false;
-        }
+    public boolean keyTyped(char typedChar, int keyCode) {
+        if (!pendingKey) return false;
+        if (keyCode == Keyboard.KEY_DELETE)
+            getObject().keybind = Keyboard.KEY_NONE;
+        else if (keyCode != Keyboard.KEY_ESCAPE)
+            getObject().keybind = keyCode;
+        pendingKey = false;
+        return true;
     }
 }

@@ -1,21 +1,27 @@
 package me.enokitoraisu.features.gui.clickgui.item.items;
 
+import me.enokitoraisu.features.gui.clickgui.utils.Fade;
 import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import me.enokitoraisu.features.gui.clickgui.item.Item;
 
 public class ItemBoolean extends Item<BoolSetting> {
+    private final Fade fade;
+
     public ItemBoolean(BoolSetting boolSetting, int x, int y, int width, int height) {
         super(boolSetting, x, y, width, height);
+        this.fade = new Fade(boolSetting.getValue());
     }
 
     @Override
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
-        float y = this.y + offset;
+        float on = fade.update(getObject().getValue());
 
-        RenderUtil.rect(x, y, width, height, 0x80000000);
-        mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + 5, y + height / 2f - mc.fontRenderer.FONT_HEIGHT / 2f, getObject().getValue() ? 0xFF2B71F3 : -1);
+        drawBackground(mouseX, mouseY, height);
+        drawFill(1F, on);
+        drawLabel(getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on));
 
         return height;
     }
