@@ -1,35 +1,43 @@
 package me.enokitoraisu.features.gui.clickgui;
 
+import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ClickGuiMain extends Screen {
+    private static final int GAP = 4;
+
     public List<CategoryPanel> panels = new ArrayList<>();
 
-    protected ClickGuiMain() {
+    public ClickGuiMain() {
         super(Text.of("ClickGui Example"));
     }
 
     @Override
     public void init() {
         if (this.panels.isEmpty()) {
-            int x = 10;
-            for (Category category : Category.values()) {
-                panels.add(new CategoryPanel(category, x, 10, 100, 15, MinecraftClient.getInstance()));
-                x += 110;
-            }
+            for (Category category : Category.values())
+                panels.add(new CategoryPanel(category, 0, GAP, 0, Theme.HEADER_HEIGHT, MinecraftClient.getInstance()));
+        }
+
+        int panelWidth = Math.min(Theme.PANEL_WIDTH, (this.width - GAP) / panels.size() - GAP);
+        int x = GAP;
+        for (CategoryPanel panel : this.panels) {
+            panel.setBounds(x, panelWidth);
+            x += panelWidth + GAP;
         }
     }
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         this.panels.forEach(panel -> panel.render(matrices, mouseX, mouseY, delta));
+        RenderUtil.flush();
         super.render(matrices, mouseX, mouseY, delta);
     }
 
@@ -46,9 +54,18 @@ public class ClickGuiMain extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        this.panels.forEach(panel -> panel.mouseScrolled(mouseX, mouseY, amount));
+        return super.mouseScrolled(mouseX, mouseY, amount);
+    }
+
+    @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        this.panels.forEach(panel -> panel.keyPressed(keyCode, scanCode, modifiers));
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        boolean used = false;
+        for (CategoryPanel panel : this.panels)
+            used |= panel.keyPressed(keyCode, scanCode, modifiers);
+
+        return used || super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

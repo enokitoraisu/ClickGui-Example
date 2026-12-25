@@ -1,16 +1,17 @@
 package me.enokitoraisu.features.gui.clickgui.item.items;
 
+import me.enokitoraisu.features.gui.clickgui.utils.MouseUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
+import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import me.enokitoraisu.features.gui.clickgui.item.Item;
-import net.minecraft.client.renderer.BufferBuilder;
-import net.minecraft.client.renderer.GlStateManager;
-import net.minecraft.client.renderer.Tessellator;
-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.util.math.MathHelper;
 
 import java.awt.Color;
 
 public class ItemColor extends Item<ColorSetting> {
+    private static final int PICKER_HEIGHT = 40;
+    private static final int HUE_WIDTH = 6;
+
     private float settingHue, settingSaturation, settingBrightness;
     private boolean movingPicker;
     private boolean isSlideHue;
@@ -29,41 +30,37 @@ public class ItemColor extends Item<ColorSetting> {
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
-        int y = this.y + offset;
 
-        RenderUtil.rect(x + 2, y + 2, height - 4, height - 4, getObject().getValue().hashCode());
-        mc.fontRenderer.drawStringWithShadow(getObject().getName(), x + height + 5, y + height / 2F - mc.fontRenderer.FONT_HEIGHT / 2F, -1);
-        if(open){
-            drawColorPicker(x + 3, y + height + 3, width - 6, width - 18, Color.HSBtoRGB(settingHue, settingSaturation, settingBrightness));
-            //current saturation brightness
-            RenderUtil.rect(x + 3 + (width - 6) * settingSaturation, y + height + 3 + (width - 18) * (1 - settingBrightness), 1, 1, 0x80000000);
-            for (int hueX = 0; hueX < width - 6; hueX++) {
-                RenderUtil.rect(x + 3 + hueX, y + height + 3 + width - 15, 1, 12, Color.HSBtoRGB((float) hueX / (width - 6), 1F, 1F));
-            }
-            //current hue
-            RenderUtil.rect(x + 3 + (width - 6) * settingHue, y + height + 3 + width - 15, 1, 12, 0x80000000);
-    
-            if (movingPicker) {
-                settingSaturation = MathHelper.clamp(((float) mouseX - (x + 3)) / (width - 6), 0F, 1F);
-                settingBrightness = 1 - MathHelper.clamp(((float) mouseY - (y + height + 3)) / (width - 18), 0F, 1F);
-                getObject().setValue(Color.getHSBColor(settingHue, settingSaturation, settingBrightness));
-            } else if (isSlideHue) {
-                settingHue = MathHelper.clamp(((float) mouseX - (x + 3)) / (width - 6), 0F, 1F);
-                getObject().setValue(Color.getHSBColor(settingHue, settingSaturation, settingBrightness));
-            }
+        if (movingPicker) {
+            settingSaturation = MathHelper.clamp((MouseUtil.preciseX() - left()) / pickerWidth(), 0F, 1F);
+            settingBrightness = 1 - MathHelper.clamp((MouseUtil.preciseY() - pickerY()) / PICKER_HEIGHT, 0F, 1F);
+            getObject().setValue(Color.getHSBColor(settingHue, settingSaturation, settingBrightness));
+        } else if (isSlideHue) {
+            settingHue = MathHelper.clamp((MouseUtil.preciseY() - pickerY()) / PICKER_HEIGHT, 0F, 1F);
+            getObject().setValue(Color.getHSBColor(settingHue, settingSaturation, settingBrightness));
         }
-        return width + height;
+
+        int rowHeight = open ? height + PICKER_HEIGHT + 3 : height;
+        drawBackground(mouseX, mouseY, rowHeight);
+        drawLabel(getObject().getName(), open ? Theme.TEXT : Theme.LABEL);
+        RenderUtil.rect(right() - 10, textY(), 10, 7, getObject().getValue().getRGB());
+        if (open) {
+            drawPicker();
+            drawHue();
+        }
+        return rowHeight;
     }
 
     @Override
     public void mouseClicked(int mouseX, int mouseY, int mouseButton) {
         if (!getObject().isVisible()) return;
-        if (bounding(mouseX, mouseY, x + 3, y + height + 3, width - 6, width - 18))
-            movingPicker = true;
-        else if (bounding(mouseX, mouseY, x + 3, y + height + 3 + width - 15, width - 6, 12))
-            isSlideHue = true;
-        if(bounding(mouseX,mouseY) && mouseButton == 1){
+        if (bounding(mouseX, mouseY)) {
             open = !open;
+        } else if (open && mouseButton == 0) {
+            if (bounding(mouseX, mouseY, left(), pickerY(), pickerWidth(), PICKER_HEIGHT))
+                movingPicker = true;
+            else if (bounding(mouseX, mouseY, right() - HUE_WIDTH - 1, pickerY(), HUE_WIDTH + 4, PICKER_HEIGHT))
+                isSlideHue = true;
         }
     }
 
@@ -73,51 +70,36 @@ public class ItemColor extends Item<ColorSetting> {
         isSlideHue = false;
     }
 
-    public void drawColorPickerShade(int x, int y, int width, int height, int color) {
-        color = fixHue(color);
-        float red = (float) (color >> 16 & 0xFF) / 255.0f;
-        float green = (float) (color >> 8 & 0xFF) / 255.0f;
-        float blue = (float) (color & 0xFF) / 255.0f;
+    private void drawPicker() {
+        int width = pickerWidth();
+        int pure = Color.HSBtoRGB(settingHue, 1F, 1F);
+        RenderUtil.gradient(left(), pickerY(), width, PICKER_HEIGHT, 0xFFFFFFFF, pure, pure, 0xFFFFFFFF);
+        RenderUtil.gradient(left(), pickerY(), width, PICKER_HEIGHT, 0x00000000, 0x00000000, 0xFF000000, 0xFF000000);
 
-        GlStateManager.disableTexture2D();
-        GlStateManager.enableBlend();
-        GlStateManager.disableAlpha();
-        GlStateManager.tryBlendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        GlStateManager.shadeModel(GL11.GL_SMOOTH);
-        Tessellator tessellator = Tessellator.getInstance();
-        BufferBuilder bufferBuilder = tessellator.getBuffer();
-        bufferBuilder.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_COLOR);
-        bufferBuilder.pos(x, y, 0.0).color(1F, 1F, 1F, 1F).endVertex();
-        bufferBuilder.pos(x, y + height, 0.0).color(0F, 0F, 0F, 1F).endVertex();
-        bufferBuilder.pos(x + width, y + height, 0.0).color(0F, 0F, 0F, 1F).endVertex();
-        bufferBuilder.pos(x + width, y, 0.0).color(red, green, blue, 1F).endVertex();
-        tessellator.draw();
-        GlStateManager.shadeModel(GL11.GL_FLAT);
-        GlStateManager.disableBlend();
-        GlStateManager.enableAlpha();
-        GlStateManager.enableTexture2D();
+        float markX = left() + width * settingSaturation;
+        float markY = pickerY() + PICKER_HEIGHT * (1 - settingBrightness);
+        RenderUtil.outline(markX - 3, markY - 3, 6, 6, 0xFF000000);
+        RenderUtil.outline(markX - 2.5F, markY - 2.5F, 5, 5, 0xFFFFFFFF);
     }
 
-    //lagggg
-    public void drawColorPicker(int x, int y, int width, int height, int color) {
-        int red = color >> 16 & 0xFF;
-        int green = color >> 8 & 0xFF;
-        int blue = color & 0xFF;
-        float hue = Color.RGBtoHSB(red, green, blue, new float[3])[0];
-        for (int colorX = 0; colorX < width; colorX++) {
-            for (int colorY = 0; colorY < height; colorY++) {
-                float saturation = (float) colorX / width;
-                float brightness = 1F - (float) colorY / height;
-                RenderUtil.rect(x + colorX, y + colorY, 1, 1, Color.HSBtoRGB(hue, saturation, brightness));
-            }
+    private void drawHue() {
+        int hueX = right() - HUE_WIDTH;
+        float part = PICKER_HEIGHT / 6F;
+        for (int i = 0; i < 6; i++) {
+            int from = Color.HSBtoRGB(i / 6F, 1F, 1F);
+            int to = Color.HSBtoRGB((i + 1) / 6F, 1F, 1F);
+            RenderUtil.gradient(hueX, pickerY() + part * i, HUE_WIDTH, part, from, from, to, to);
         }
+        float markY = pickerY() + PICKER_HEIGHT * settingHue;
+        RenderUtil.rect(hueX - 1, markY - 1, HUE_WIDTH + 2, 2, 0xFF000000);
+        RenderUtil.rect(hueX - 1, markY - 0.5F, HUE_WIDTH + 2, 1, 0xFFFFFFFF);
     }
 
-    public int fixHue(int color) {
-        int red = color >> 16 & 0xFF;
-        int green = color >> 8 & 0xFF;
-        int blue = color & 0xFF;
-        float hue = Color.RGBtoHSB(red, green, blue, new float[3])[0];
-        return Color.HSBtoRGB(hue, 1F, 1F);
+    private int pickerY() {
+        return y + offset + height + 1;
+    }
+
+    private int pickerWidth() {
+        return right() - left() - HUE_WIDTH - 2;
     }
 }
