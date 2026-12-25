@@ -8,7 +8,11 @@ import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix4f;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class RenderUtil {
+    public static final int LINE_HEIGHT = 9;
     private static final Tessellator QUADS = new Tessellator(0x8000);
     private static final VertexConsumerProvider.Immediate TEXTS = VertexConsumerProvider.immediate(new BufferBuilder(0x8000));
     private static boolean building;
@@ -71,6 +75,28 @@ public class RenderUtil {
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
         if (textRenderer.getWidth(text) <= width) return text;
         return textRenderer.trimToWidth(text, Math.max(0, width - textRenderer.getWidth("..."))) + "...";
+    }
+
+    public static List<String> wrap(String text, int firstWidth, int width, int lastWidth) {
+        TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
+        List<String> lines = new ArrayList<>();
+        int limit = firstWidth;
+        while (textRenderer.getWidth(text) > Math.max(0, Math.min(limit, lastWidth))) {
+            int end = textRenderer.trimToWidth(text, limit).length();
+            int cut = Math.min(end, text.length() - 1);
+            while (cut > 0 && !canBreak(text, cut)) cut--;
+            if (cut == 0 && limit == width) cut = Math.max(1, end);
+            lines.add(text.substring(0, cut));
+            text = text.substring(cut);
+            limit = width;
+        }
+        lines.add(text);
+        return lines;
+    }
+
+    private static boolean canBreak(String text, int index) {
+        char before = text.charAt(index - 1);
+        return before == ' ' || before == '_' || before == '-' || Character.isUpperCase(text.charAt(index)) && !Character.isUpperCase(before);
     }
 
     public static int fade(int color, float opacity) {

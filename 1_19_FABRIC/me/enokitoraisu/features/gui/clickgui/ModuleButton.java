@@ -18,10 +18,11 @@ public class ModuleButton {
     private int x;
     private final int y;
     private int width;
-    private final int height;
+    private final int rowHeight;
+    private int height;
     private final Fade toggleFade;
     private final Fade openFade = new Fade(false);
-    private String name = "";
+    private List<String> nameLines = new ArrayList<>();
     private int offset;
     private int contentHeight;
     private boolean open;
@@ -32,6 +33,7 @@ public class ModuleButton {
         this.x = x;
         this.y = y;
         this.width = width;
+        this.rowHeight = height;
         this.height = height;
         this.toggleFade = new Fade(module.istoggle);
 
@@ -54,7 +56,9 @@ public class ModuleButton {
     public void setBounds(int x, int width) {
         this.x = x;
         this.width = width;
-        this.name = RenderUtil.fit(module.getName(), width - 4 - ARROW_WIDTH);
+        int nameWidth = width - 4 - ARROW_WIDTH;
+        this.nameLines = RenderUtil.wrap(module.getName(), nameWidth, nameWidth, nameWidth);
+        this.height = rowHeight + RenderUtil.LINE_HEIGHT * (nameLines.size() - 1);
         items.forEach(item -> item.setBounds(x, width));
     }
 
@@ -63,13 +67,13 @@ public class ModuleButton {
         int y = this.y + offset;
         boolean hovered = bounding(mouseX, mouseY);
         float on = toggleFade.update(this.module.istoggle);
-        int textY = y + RenderUtil.textOffset(height);
 
         RenderUtil.rect(matrices, x, y, width, height, Theme.ROW);
         RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.65F * on));
         if (hovered) RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, Theme.HOVER);
-        RenderUtil.text(matrices, name, x + 4, textY, RenderUtil.mix(Theme.TEXT_OFF, Theme.TEXT, on));
-        RenderUtil.arrow(matrices, x + width - 8, textY + 1, open, open || hovered ? Theme.TEXT : Theme.ARROW);
+        for (int i = 0; i < nameLines.size(); i++)
+            RenderUtil.text(matrices, nameLines.get(i), x + 4, y + RenderUtil.textOffset(rowHeight) + RenderUtil.LINE_HEIGHT * i, RenderUtil.mix(Theme.TEXT_OFF, Theme.TEXT, on));
+        RenderUtil.arrow(matrices, x + width - 8, y + RenderUtil.textOffset(height) + 1, open, open || hovered ? Theme.TEXT : Theme.ARROW);
 
         float shown = openFade.update(open);
         if (shown == 0) return height;

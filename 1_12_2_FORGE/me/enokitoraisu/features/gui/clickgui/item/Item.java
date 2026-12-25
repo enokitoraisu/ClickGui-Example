@@ -6,10 +6,16 @@ import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.math.MathHelper;
 
+import java.util.Collections;
+import java.util.List;
+
 public class Item<T> {
     private final T object;
-    public int x, width;
-    public final int y, height;
+    private final int rowHeight;
+    private List<String> labelLines = Collections.singletonList("");
+    private int valueLine;
+    public int x, width, height;
+    public final int y;
     public int offset;
     public Minecraft mc = Minecraft.getMinecraft();
 
@@ -19,11 +25,29 @@ public class Item<T> {
         this.y = y;
         this.width = width;
         this.height = height;
+        this.rowHeight = height;
     }
 
     public void setBounds(int x, int width) {
         this.x = x;
         this.width = width;
+
+        int fullWidth = right() - left();
+        int besideValue = fullWidth - getValueWidth();
+        List<String> valueOnTop = RenderUtil.wrap(getLabel(), besideValue, fullWidth, fullWidth);
+        List<String> valueOnBottom = RenderUtil.wrap(getLabel(), fullWidth, fullWidth, besideValue);
+        boolean top = valueOnTop.size() <= valueOnBottom.size();
+        this.labelLines = top ? valueOnTop : valueOnBottom;
+        this.valueLine = top ? 0 : labelLines.size() - 1;
+        this.height = rowHeight + RenderUtil.LINE_HEIGHT * (labelLines.size() - 1);
+    }
+
+    protected String getLabel() {
+        return "";
+    }
+
+    protected int getValueWidth() {
+        return 0;
     }
 
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) { return 0; }
@@ -40,7 +64,15 @@ public class Item<T> {
     }
 
     protected int textY() {
-        return y + offset + RenderUtil.textOffset(height);
+        return y + offset + RenderUtil.textOffset(rowHeight);
+    }
+
+    protected int valueY() {
+        return textY() + RenderUtil.LINE_HEIGHT * valueLine;
+    }
+
+    protected int lastLineY() {
+        return textY() + RenderUtil.LINE_HEIGHT * (labelLines.size() - 1);
     }
 
     protected void drawBackground(int mouseX, int mouseY, int rowHeight) {
@@ -53,21 +85,24 @@ public class Item<T> {
         RenderUtil.rect(x + 2, y + offset + 0.5F, (width - 2) * amount, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.5F * opacity));
     }
 
-    protected void drawLabel(String label, int color) {
-        RenderUtil.text(RenderUtil.fit(label, right() - left()), left(), textY(), color);
+    protected void drawLabel(int color) {
+        for (int i = 0; i < labelLines.size(); i++)
+            RenderUtil.text(labelLines.get(i), left(), textY() + RenderUtil.LINE_HEIGHT * i, color);
     }
 
-    protected void drawValue(String label, String value, int color) {
-        String text = RenderUtil.fit(value, right() - left() - mc.fontRenderer.getStringWidth(label) - 4);
-        RenderUtil.text(text, right() - mc.fontRenderer.getStringWidth(text) + 1, textY(), color);
+    protected void drawValue(String value, int color) {
+        String line = labelLines.get(valueLine);
+        int labelWidth = line.isEmpty() ? 0 : mc.fontRenderer.getStringWidth(line) + 4;
+        String text = RenderUtil.fit(value, right() - left() - labelWidth);
+        RenderUtil.text(text, right() - mc.fontRenderer.getStringWidth(text) + 1, valueY(), color);
     }
 
-    protected void drawSlider(String label, String value, float progress) {
+    protected void drawSlider(String value, float progress) {
         float amount = MathHelper.clamp(progress, 0F, 1F);
         drawFill(amount, 1F);
         RenderUtil.rect(x + 1 + (width - 2) * amount, y + offset + 0.5F, 1, height - 0.5F, Theme.ACCENT);
-        drawLabel(label, Theme.TEXT);
-        drawValue(label, value, Theme.TEXT);
+        drawLabel(Theme.TEXT);
+        drawValue(value, Theme.TEXT);
     }
 
     protected float sliderProgress() {

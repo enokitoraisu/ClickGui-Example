@@ -24,6 +24,16 @@ public class ItemString extends Item<StrSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
+    protected int getValueWidth() {
+        return 30;
+    }
+
+    @Override
     public int drawScreen(MatrixStack matrices, int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().getVisible()) return 0;
         this.offset = offset;
@@ -33,15 +43,16 @@ public class ItemString extends Item<StrSetting> {
             if (dragging) moveCursor(indexAt(mouseX), true);
             drawField(matrices);
         } else {
-            drawLabel(matrices, getObject().getName(), Theme.LABEL);
-            drawValue(matrices, getObject().getName(), getObject().getValue(), Theme.TEXT);
+            drawLabel(matrices, Theme.LABEL);
+            drawValue(matrices, getObject().getValue(), Theme.TEXT);
         }
 
         return height;
     }
 
     private void drawField(MatrixStack matrices) {
-        int textY = textY();
+        int textY = lastLineY();
+        if (textY != textY()) RenderUtil.text(matrices, RenderUtil.fit(getLabel(), right() - left()), left(), textY(), Theme.LABEL);
         String shown = mc.textRenderer.trimToWidth(value.substring(scroll), right() - left());
 
         RenderUtil.rect(matrices, x + 2, y + offset + height - 1, width - 2, 1, Theme.ACCENT);

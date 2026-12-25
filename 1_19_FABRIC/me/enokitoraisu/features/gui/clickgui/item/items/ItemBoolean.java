@@ -15,6 +15,11 @@ public class ItemBoolean extends Item<BoolSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
     public int drawScreen(MatrixStack matrices, int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
@@ -22,7 +27,7 @@ public class ItemBoolean extends Item<BoolSetting> {
 
         drawBackground(matrices, mouseX, mouseY, height);
         drawFill(matrices, 1F, on);
-        drawLabel(matrices, getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on));
+        drawLabel(matrices, RenderUtil.mix(Theme.LABEL, Theme.TEXT, on));
 
         return height;
     }

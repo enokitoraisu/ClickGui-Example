@@ -23,6 +23,16 @@ public class ItemString extends Item<StrSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
+    protected int getValueWidth() {
+        return 30;
+    }
+
+    @Override
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().getVisible()) return 0;
         this.offset = offset;
@@ -32,15 +42,16 @@ public class ItemString extends Item<StrSetting> {
             if (dragging) moveCursor(indexAt(mouseX), true);
             drawField();
         } else {
-            drawLabel(getObject().getName(), Theme.LABEL);
-            drawValue(getObject().getName(), getObject().getValue(), Theme.TEXT);
+            drawLabel(Theme.LABEL);
+            drawValue(getObject().getValue(), Theme.TEXT);
         }
 
         return height;
     }
 
     private void drawField() {
-        int textY = textY();
+        int textY = lastLineY();
+        if (textY != textY()) RenderUtil.text(RenderUtil.fit(getLabel(), right() - left()), left(), textY(), Theme.LABEL);
         String shown = mc.fontRenderer.trimStringToWidth(value.substring(scroll), right() - left());
 
         RenderUtil.rect(x + 2, y + offset + height - 1, width - 2, 1, Theme.ACCENT);

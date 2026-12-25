@@ -12,6 +12,17 @@ public class ItemFloat extends Item<FloatSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
+    protected int getValueWidth() {
+        String format = "%." + places + "f";
+        return Math.max(mc.fontRenderer.getStringWidth(String.format(format, getObject().getMin())), mc.fontRenderer.getStringWidth(String.format(format, getObject().getMax()))) + 4;
+    }
+
+    @Override
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
@@ -25,7 +36,7 @@ public class ItemFloat extends Item<FloatSetting> {
         }
 
         drawBackground(mouseX, mouseY, height);
-        drawSlider(getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
 
         return height;
     }

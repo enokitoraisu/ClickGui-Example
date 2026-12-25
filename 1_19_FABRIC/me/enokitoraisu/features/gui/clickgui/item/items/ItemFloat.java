@@ -13,6 +13,17 @@ public class ItemFloat extends Item<FloatSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
+    protected int getValueWidth() {
+        String format = "%." + places + "f";
+        return Math.max(mc.textRenderer.getWidth(String.format(format, getObject().getMin())), mc.textRenderer.getWidth(String.format(format, getObject().getMax()))) + 4;
+    }
+
+    @Override
     public int drawScreen(MatrixStack matrices, int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
@@ -26,7 +37,7 @@ public class ItemFloat extends Item<FloatSetting> {
         }
 
         drawBackground(matrices, mouseX, mouseY, height);
-        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(matrices, String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
 
         return height;
     }

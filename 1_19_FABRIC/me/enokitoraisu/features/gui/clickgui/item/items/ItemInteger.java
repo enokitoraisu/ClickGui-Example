@@ -11,6 +11,16 @@ public class ItemInteger extends Item<IntSetting> {
     }
 
     @Override
+    protected String getLabel() {
+        return getObject().getName();
+    }
+
+    @Override
+    protected int getValueWidth() {
+        return Math.max(mc.textRenderer.getWidth(String.valueOf(getObject().getMin())), mc.textRenderer.getWidth(String.valueOf(getObject().getMax()))) + 4;
+    }
+
+    @Override
     public int drawScreen(MatrixStack matrices, int mouseX, int mouseY, float partialTicks, int offset) {
         if (!getObject().isVisible()) return 0;
         this.offset = offset;
@@ -22,7 +32,7 @@ public class ItemInteger extends Item<IntSetting> {
         }
 
         drawBackground(matrices, mouseX, mouseY, height);
-        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(matrices, String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
 
         return height;
     }

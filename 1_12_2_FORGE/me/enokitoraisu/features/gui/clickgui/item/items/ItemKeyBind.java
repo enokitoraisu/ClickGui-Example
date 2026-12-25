@@ -1,5 +1,6 @@
 package me.enokitoraisu.features.gui.clickgui.item.items;
 
+import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.Theme;
 import me.enokitoraisu.features.gui.clickgui.item.Item;
 import org.lwjgl.input.Keyboard;
@@ -12,17 +13,22 @@ public class ItemKeyBind extends Item<Module> {
     }
 
     @Override
+    protected String getLabel() {
+        return "Bind";
+    }
+
+    @Override
     public int drawScreen(int mouseX, int mouseY, float partialTicks, int offset) {
         this.offset = offset;
 
         drawBackground(mouseX, mouseY, height);
         if (pendingKey) {
             drawFill(1F, 1F);
-            drawLabel("Press a key", Theme.TEXT);
+            RenderUtil.text(RenderUtil.fit("Press a key", right() - left()), left(), textY(), Theme.TEXT);
         } else {
             boolean bound = getObject().keybind != Keyboard.KEY_NONE;
-            drawLabel("Bind", Theme.LABEL);
-            drawValue("Bind", Keyboard.getKeyName(getObject().keybind), bound ? Theme.TEXT : Theme.LABEL);
+            drawLabel(Theme.LABEL);
+            drawValue(Keyboard.getKeyName(getObject().keybind), bound ? Theme.TEXT : Theme.LABEL);
         }
 
         return height;

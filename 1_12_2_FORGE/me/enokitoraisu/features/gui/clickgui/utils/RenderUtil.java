@@ -15,6 +15,7 @@ import java.util.Deque;
 import java.util.List;
 
 public class RenderUtil {
+    public static final int LINE_HEIGHT = 9;
     private static final Tessellator QUADS = new Tessellator(0x8000);
     private static final List<Runnable> TEXTS = new ArrayList<>();
     private static final Deque<int[]> CLIPS = new ArrayDeque<>();
@@ -87,6 +88,28 @@ public class RenderUtil {
         FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
         if (fontRenderer.getStringWidth(text) <= width) return text;
         return fontRenderer.trimStringToWidth(text, Math.max(0, width - fontRenderer.getStringWidth("..."))) + "...";
+    }
+
+    public static List<String> wrap(String text, int firstWidth, int width, int lastWidth) {
+        FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
+        List<String> lines = new ArrayList<>();
+        int limit = firstWidth;
+        while (fontRenderer.getStringWidth(text) > Math.max(0, Math.min(limit, lastWidth))) {
+            int end = fontRenderer.trimStringToWidth(text, limit).length();
+            int cut = Math.min(end, text.length() - 1);
+            while (cut > 0 && !canBreak(text, cut)) cut--;
+            if (cut == 0 && limit == width) cut = Math.max(1, end);
+            lines.add(text.substring(0, cut));
+            text = text.substring(cut);
+            limit = width;
+        }
+        lines.add(text);
+        return lines;
+    }
+
+    private static boolean canBreak(String text, int index) {
+        char before = text.charAt(index - 1);
+        return before == ' ' || before == '_' || before == '-' || Character.isUpperCase(text.charAt(index)) && !Character.isUpperCase(before);
     }
 
     public static int fade(int color, float opacity) {
