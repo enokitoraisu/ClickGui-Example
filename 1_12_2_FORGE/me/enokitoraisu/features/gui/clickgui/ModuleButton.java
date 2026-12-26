@@ -46,6 +46,8 @@ public class ModuleButton {
                 items.add(new ItemColor((ColorSetting) setting, x, y, width, Theme.ROW_HEIGHT));
             else if (setting instanceof StrSetting)
                 items.add(new ItemString((StrSetting) setting, x, y, width, Theme.ROW_HEIGHT));
+            else if (setting instanceof ModeSetting)
+                items.add(new ItemMode((ModeSetting) setting, x, y, width, Theme.ROW_HEIGHT));
         }
 
         items.add(new ItemKeyBind(module, x, y, width, Theme.ROW_HEIGHT));
