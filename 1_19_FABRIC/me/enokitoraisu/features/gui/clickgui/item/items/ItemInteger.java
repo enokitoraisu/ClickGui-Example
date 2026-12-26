@@ -22,7 +22,7 @@ public class ItemInteger extends Item<IntSetting> {
         }
 
         drawBackground(matrices, mouseX, mouseY, height);
-        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min), !isSlide && bounding(mouseX, mouseY));
 
         return height;
     }

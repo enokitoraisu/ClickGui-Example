@@ -26,7 +26,7 @@ public class ItemFloat extends Item<FloatSetting> {
         }
 
         drawBackground(matrices, mouseX, mouseY, height);
-        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(matrices, getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min), !isSlide && bounding(mouseX, mouseY));
 
         return height;
     }

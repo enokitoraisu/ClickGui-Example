@@ -1,5 +1,6 @@
 package me.enokitoraisu.features.gui.clickgui.item;
 
+import me.enokitoraisu.features.gui.clickgui.utils.Label;
 import me.enokitoraisu.features.gui.clickgui.utils.MouseUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.Theme;
@@ -9,6 +10,8 @@ import net.minecraft.util.math.MathHelper;
 
 public class Item<T> {
     private final T object;
+    private final Label label = new Label();
+    private final Label valueLabel = new Label();
     public int x, width;
     public final int y, height;
     public int offset;
@@ -55,21 +58,30 @@ public class Item<T> {
         RenderUtil.rect(matrices, x + 2, y + offset + 0.5F, (width - 2) * amount, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.5F * opacity));
     }
 
-    protected void drawLabel(MatrixStack matrices, String label, int color) {
-        RenderUtil.text(matrices, RenderUtil.fit(label, right() - left()), left(), textY(), color);
+    protected void drawLabel(MatrixStack matrices, String name, int color, int valueWidth, boolean hovered) {
+        int space = valueWidth == 0 ? 0 : valueWidth + 4;
+        label.draw(matrices, name, left(), textY(), right() - left() - space, color, hovered);
     }
 
-    protected void drawValue(MatrixStack matrices, String label, String value, int color) {
-        String text = RenderUtil.fit(value, right() - left() - mc.textRenderer.getWidth(label) - 4);
-        RenderUtil.text(matrices, text, right() - mc.textRenderer.getWidth(text) + 1, textY(), color);
+    protected void drawValue(MatrixStack matrices, String value, int color, int valueWidth, boolean hovered) {
+        valueLabel.draw(matrices, value, right() - valueWidth + 1, textY(), valueWidth, color, hovered);
     }
 
-    protected void drawSlider(MatrixStack matrices, String label, String value, float progress) {
+    protected void drawPair(MatrixStack matrices, String name, String value, int valueColor, boolean hovered) {
+        int full = right() - left();
+        int room = Math.max(full / 2, full - mc.textRenderer.getWidth(name) - 4);
+        int valueWidth = mc.textRenderer.getWidth(RenderUtil.fit(value, room));
+        drawLabel(matrices, name, Theme.LABEL, valueWidth, hovered);
+        drawValue(matrices, value, valueColor, valueWidth, hovered);
+    }
+
+    protected void drawSlider(MatrixStack matrices, String name, String value, float progress, boolean hovered) {
         float amount = MathHelper.clamp(progress, 0F, 1F);
         drawFill(matrices, amount, 1F);
         RenderUtil.rect(matrices, x + 1 + (width - 2) * amount, y + offset + 0.5F, 1, height - 0.5F, Theme.ACCENT);
-        drawLabel(matrices, label, Theme.TEXT);
-        drawValue(matrices, label, value, Theme.TEXT);
+        int valueWidth = Math.min(mc.textRenderer.getWidth(value), right() - left());
+        drawLabel(matrices, name, Theme.TEXT, valueWidth, hovered);
+        drawValue(matrices, value, Theme.TEXT, valueWidth, hovered);
     }
 
     protected float sliderProgress() {

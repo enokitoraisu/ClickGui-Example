@@ -25,7 +25,7 @@ public class ItemFloat extends Item<FloatSetting> {
         }
 
         drawBackground(mouseX, mouseY, height);
-        drawSlider(getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min));
+        drawSlider(getObject().getName(), String.valueOf(getObject().getValue()), (getObject().getValue() - min) / (max - min), !isSlide && bounding(mouseX, mouseY));
 
         return height;
     }

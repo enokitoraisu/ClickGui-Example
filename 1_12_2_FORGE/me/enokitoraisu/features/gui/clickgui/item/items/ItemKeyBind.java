@@ -18,11 +18,10 @@ public class ItemKeyBind extends Item<Module> {
         drawBackground(mouseX, mouseY, height);
         if (pendingKey) {
             drawFill(1F, 1F);
-            drawLabel("Press a key", Theme.TEXT);
+            drawLabel("Press a key", Theme.TEXT, 0, false);
         } else {
             boolean bound = getObject().keybind != Keyboard.KEY_NONE;
-            drawLabel("Bind", Theme.LABEL);
-            drawValue("Bind", Keyboard.getKeyName(getObject().keybind), bound ? Theme.TEXT : Theme.LABEL);
+            drawPair("Bind", Keyboard.getKeyName(getObject().keybind), bound ? Theme.TEXT : Theme.LABEL, bounding(mouseX, mouseY));
         }
 
         return height;

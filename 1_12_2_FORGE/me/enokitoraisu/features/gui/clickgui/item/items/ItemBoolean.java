@@ -21,7 +21,7 @@ public class ItemBoolean extends Item<BoolSetting> {
 
         drawBackground(mouseX, mouseY, height);
         drawFill(1F, on);
-        drawLabel(getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on));
+        drawLabel(getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on), 0, bounding(mouseX, mouseY));
 
         return height;
     }
