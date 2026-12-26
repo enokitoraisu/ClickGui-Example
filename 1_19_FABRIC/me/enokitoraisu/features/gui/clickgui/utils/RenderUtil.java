@@ -70,7 +70,8 @@ public class RenderUtil {
     public static String fit(String text, int width) {
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
         if (textRenderer.getWidth(text) <= width) return text;
-        return textRenderer.trimToWidth(text, Math.max(0, width - textRenderer.getWidth("..."))) + "...";
+        int dots = textRenderer.getWidth("...");
+        return width < dots ? "" : textRenderer.trimToWidth(text, width - dots) + "...";
     }
 
     public static int fade(int color, float opacity) {

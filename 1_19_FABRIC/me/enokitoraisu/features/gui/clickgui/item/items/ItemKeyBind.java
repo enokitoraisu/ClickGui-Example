@@ -22,12 +22,11 @@ public class ItemKeyBind extends Item<Module> {
         drawBackground(matrices, mouseX, mouseY, height);
         if (pendingKey) {
             drawFill(matrices, 1F, 1F);
-            drawLabel(matrices, "Press a key", Theme.TEXT);
+            drawLabel(matrices, "Press a key", Theme.TEXT, 0, false);
         } else {
             boolean bound = getObject().keybind != NONE;
             String key = bound ? InputUtil.fromKeyCode(getObject().keybind, -1).getLocalizedText().getString() : "NONE";
-            drawLabel(matrices, "Bind", Theme.LABEL);
-            drawValue(matrices, "Bind", key, bound ? Theme.TEXT : Theme.LABEL);
+            drawPair(matrices, "Bind", key, bound ? Theme.TEXT : Theme.LABEL, bounding(mouseX, mouseY));
         }
 
         return height;

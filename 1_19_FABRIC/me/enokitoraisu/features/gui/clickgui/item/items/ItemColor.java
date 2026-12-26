@@ -43,7 +43,7 @@ public class ItemColor extends Item<ColorSetting> {
 
         int rowHeight = open ? height + PICKER_HEIGHT + 3 : height;
         drawBackground(matrices, mouseX, mouseY, rowHeight);
-        drawLabel(matrices, getObject().getName(), open ? Theme.TEXT : Theme.LABEL);
+        drawLabel(matrices, getObject().getName(), open ? Theme.TEXT : Theme.LABEL, 10, bounding(mouseX, mouseY));
         RenderUtil.rect(matrices, right() - 10, textY(), 10, 7, getObject().getValue().getRGB());
         if (open) {
             drawPicker(matrices);

@@ -1,5 +1,6 @@
 package me.enokitoraisu.features.gui.clickgui.item;
 
+import me.enokitoraisu.features.gui.clickgui.utils.Label;
 import me.enokitoraisu.features.gui.clickgui.utils.MouseUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.Theme;
@@ -8,6 +9,8 @@ import net.minecraft.util.math.MathHelper;
 
 public class Item<T> {
     private final T object;
+    private final Label label = new Label();
+    private final Label valueLabel = new Label();
     public int x, width;
     public final int y, height;
     public int offset;
@@ -53,21 +56,30 @@ public class Item<T> {
         RenderUtil.rect(x + 2, y + offset + 0.5F, (width - 2) * amount, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.5F * opacity));
     }
 
-    protected void drawLabel(String label, int color) {
-        RenderUtil.text(RenderUtil.fit(label, right() - left()), left(), textY(), color);
+    protected void drawLabel(String name, int color, int valueWidth, boolean hovered) {
+        int space = valueWidth == 0 ? 0 : valueWidth + 4;
+        label.draw(name, left(), textY(), right() - left() - space, color, hovered);
     }
 
-    protected void drawValue(String label, String value, int color) {
-        String text = RenderUtil.fit(value, right() - left() - mc.fontRenderer.getStringWidth(label) - 4);
-        RenderUtil.text(text, right() - mc.fontRenderer.getStringWidth(text) + 1, textY(), color);
+    protected void drawValue(String value, int color, int valueWidth, boolean hovered) {
+        valueLabel.draw(value, right() - valueWidth + 1, textY(), valueWidth, color, hovered);
     }
 
-    protected void drawSlider(String label, String value, float progress) {
+    protected void drawPair(String name, String value, int valueColor, boolean hovered) {
+        int full = right() - left();
+        int room = Math.max(full / 2, full - mc.fontRenderer.getStringWidth(name) - 4);
+        int valueWidth = mc.fontRenderer.getStringWidth(RenderUtil.fit(value, room));
+        drawLabel(name, Theme.LABEL, valueWidth, hovered);
+        drawValue(value, valueColor, valueWidth, hovered);
+    }
+
+    protected void drawSlider(String name, String value, float progress, boolean hovered) {
         float amount = MathHelper.clamp(progress, 0F, 1F);
         drawFill(amount, 1F);
         RenderUtil.rect(x + 1 + (width - 2) * amount, y + offset + 0.5F, 1, height - 0.5F, Theme.ACCENT);
-        drawLabel(label, Theme.TEXT);
-        drawValue(label, value, Theme.TEXT);
+        int valueWidth = Math.min(mc.fontRenderer.getStringWidth(value), right() - left());
+        drawLabel(name, Theme.TEXT, valueWidth, hovered);
+        drawValue(value, Theme.TEXT, valueWidth, hovered);
     }
 
     protected float sliderProgress() {

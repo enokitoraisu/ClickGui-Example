@@ -1,6 +1,7 @@
 package me.enokitoraisu.features.gui.clickgui;
 
 import me.enokitoraisu.features.gui.clickgui.utils.Fade;
+import me.enokitoraisu.features.gui.clickgui.utils.Label;
 import me.enokitoraisu.features.gui.clickgui.utils.MouseUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.RenderUtil;
 import me.enokitoraisu.features.gui.clickgui.utils.Theme;
@@ -21,7 +22,7 @@ public class ModuleButton {
     private final int height;
     private final Fade toggleFade;
     private final Fade openFade = new Fade(false);
-    private String name = "";
+    private final Label label = new Label();
     private int offset;
     private int contentHeight;
     private boolean open;
@@ -54,7 +55,6 @@ public class ModuleButton {
     public void setBounds(int x, int width) {
         this.x = x;
         this.width = width;
-        this.name = RenderUtil.fit(module.getName(), width - 4 - ARROW_WIDTH);
         items.forEach(item -> item.setBounds(x, width));
     }
 
@@ -68,7 +68,7 @@ public class ModuleButton {
         RenderUtil.rect(matrices, x, y, width, height, Theme.ROW);
         RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, RenderUtil.fade(Theme.ACCENT, 0.65F * on));
         if (hovered) RenderUtil.rect(matrices, x, y + 0.5F, width, height - 0.5F, Theme.HOVER);
-        RenderUtil.text(matrices, name, x + 4, textY, RenderUtil.mix(Theme.TEXT_OFF, Theme.TEXT, on));
+        label.draw(matrices, module.getName(), x + 4, textY, width - 4 - ARROW_WIDTH, RenderUtil.mix(Theme.TEXT_OFF, Theme.TEXT, on), hovered);
         RenderUtil.arrow(matrices, x + width - 8, textY + 1, open, open || hovered ? Theme.TEXT : Theme.ARROW);
 
         float shown = openFade.update(open);

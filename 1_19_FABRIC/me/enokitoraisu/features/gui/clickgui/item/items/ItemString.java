@@ -33,8 +33,7 @@ public class ItemString extends Item<StrSetting> {
             if (dragging) moveCursor(indexAt(mouseX), true);
             drawField(matrices);
         } else {
-            drawLabel(matrices, getObject().getName(), Theme.LABEL);
-            drawValue(matrices, getObject().getName(), getObject().getValue(), Theme.TEXT);
+            drawPair(matrices, getObject().getName(), getObject().getValue(), Theme.TEXT, bounding(mouseX, mouseY));
         }
 
         return height;

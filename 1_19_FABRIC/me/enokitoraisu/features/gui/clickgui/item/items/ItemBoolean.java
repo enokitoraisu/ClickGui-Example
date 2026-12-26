@@ -22,7 +22,7 @@ public class ItemBoolean extends Item<BoolSetting> {
 
         drawBackground(matrices, mouseX, mouseY, height);
         drawFill(matrices, 1F, on);
-        drawLabel(matrices, getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on));
+        drawLabel(matrices, getObject().getName(), RenderUtil.mix(Theme.LABEL, Theme.TEXT, on), 0, bounding(mouseX, mouseY));
 
         return height;
     }
